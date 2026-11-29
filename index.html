@@ -78,7 +78,7 @@ h3{margin:0;font-size:16px;font-weight:800}
 .pills{display:flex;flex-wrap:wrap;gap:6px 6px;padding:2px 0 8px}
 .pill{flex:none;border:0;border-radius:18px;padding:0 12px;height:34px;background:var(--card);font-weight:700;font-size:13px;box-shadow:0 1px 6px #0000000f}
 .pill.on{background:var(--ink);color:#fff}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#FFFDF8;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(env(safe-area-inset-bottom) + 8px);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#FFFDF8;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px max(4px,calc(50% - 280px)) calc(env(safe-area-inset-bottom) + 8px);z-index:5}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;flex:1;padding:0}
 .tab i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center}
 .tab.on{color:#000}.tab.on i{outline:2px solid #161616}
