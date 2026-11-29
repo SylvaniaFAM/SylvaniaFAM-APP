@@ -193,7 +193,8 @@ const DIG=[['x1','Konijnenbaby in blauw pakje',1],['b1','Katje met bloemparaplu'
  ['j1','Konijntje met kroon',1],['j2','Eekhoorntje met paddenstoel',0],['j3','Kikkermutsbaby',0],['j4','Bloemenbaby',0],['j5','Slakkenbaby',1],['j6','Klokjesbaby',2],['j7','Steenbaby met lantaarntje',1],['j8','Bloemenkroonkatje',3]
 ].map(a=>({id:a[0],name:a[1],rar:a[2],s:a[0][0],img:'f-'+a[0]+'.jpg?v=2'}));
 const PACKOF={p6:'b',p7:'m',p8:'j',p9:'a',p10:'h'};
-DIG.filter(d=>d.s!=='x').forEach(d=>CAT.push({id:'f'+d.id,name:d.name,cat:'Losse poppetjes',img:d.img,year:null,land:'jh a'.includes(d.s)?'Japan':'Europa',nr:'onbekend',nieuw:null,tweede:null,series:SERIES[d.s][0],weetje:'Uit de serie '+SERIES[d.s][0]+'.'}));
+const SYEAR={b:2024,j:2025,a:2025};for(const[pid,k]of Object.entries({p6:'b',p8:'j',p9:'a'})){const p=CAT.find(x=>x.id===pid);if(p)p.year=SYEAR[k]}
+DIG.filter(d=>d.s!=='x').forEach(d=>CAT.push({id:'f'+d.id,name:d.name,cat:'Losse poppetjes',img:d.img,year:SYEAR[d.s]||null,land:'jh a'.includes(d.s)?'Japan':'Europa',nr:'onbekend',nieuw:null,tweede:null,series:SERIES[d.s][0],weetje:'Uit de serie '+SERIES[d.s][0]+'.'}));
 const RAR=['Gewoon','Zeldzaam','Superzeldzaam','Geheim mystery'];
 const FACTS=['Sylvanian Families verscheen voor het eerst in 1985 in Japan, gemaakt door het bedrijf Epoch.','In Amerika heten Sylvanian Families "Calico Critters".','De poppetjes zijn bedekt met een zacht fluweelachtig laagje, dat heet "flocking".','Elke familie heeft een eigen achternaam, zoals de Chocolate Rabbits.'];
 const today=()=>new Date().toISOString().slice(0,10);
@@ -250,9 +251,9 @@ function catalog(){
   <div class="pills" style="margin-top:12px">${cats.map(x=>`<button class="pill ${(c||'Alles')===x?'on':''}" data-ccat="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <div class="row" style="flex-wrap:wrap;gap:6px"><span class="muted">Sorteer:</span><button class="pill ${ui.csort==='oud'?'on':''}" data-csort="oud">Oud → nieuw</button><button class="pill ${ui.csort!=='oud'?'on':''}" data-csort="nieuw">Nieuw → oud</button></div>
   <div class="pills" style="margin-top:6px">${decs.map(y=>`<button class="pill" data-cjump="${y}">${y}</button>`).join('')}</div>
-  ${years.length?'':`<div class="empty" style="margin-top:10px">Nog geen jaartallen ingevuld. Zodra je de lijst met alle sets stuurt, staan ze hier per jaar van 1985 tot 2026.</div>`}
-  ${years.map(y=>`<h2 class="yr" id="y${y}">${y} <span class="muted">(${known.filter(p=>p.year===y).length})</span></h2><div class="grid">${known.filter(p=>p.year===y).map(p=>pcard(p)).join('')}</div>`).join('')}
-  ${c==='Mystery packs'&&!q?Object.entries(PACKOF).map(([pid,k])=>{const g=unk.filter(p=>p.id===pid||p.series===SERIES[k][0]);return g.length?`<h2 class="yr">${esc(SERIES[k][0])} <span class="muted">(${g.length-1} poppetjes)</span></h2><div class="grid">${g.sort((a,b)=>(b.id===pid)-(a.id===pid)).map(p=>pcard(p)).join('')}</div>`:''}).join(''):''}
+  ${years.length||(c==='Mystery packs'&&!q)?'':`<div class="empty" style="margin-top:10px">Nog geen jaartallen ingevuld. Zodra je de lijst met alle sets stuurt, staan ze hier per jaar van 1985 tot 2026.</div>`}
+  ${(c==='Mystery packs'&&!q?[]:years).map(y=>`<h2 class="yr" id="y${y}">${y} <span class="muted">(${known.filter(p=>p.year===y).length})</span></h2><div class="grid">${known.filter(p=>p.year===y).map(p=>pcard(p)).join('')}</div>`).join('')}
+  ${c==='Mystery packs'&&!q?Object.entries(PACKOF).map(([pid,k])=>{const g=L.filter(p=>p.id===pid||p.series===SERIES[k][0]);const yr=(g.find(p=>p.year)||{}).year;return g.length?`<h2 class="yr">${esc(SERIES[k][0])} <span class="muted">${yr?yr+' · ':''}${g.length-1} poppetjes</span></h2><div class="grid">${g.sort((a,b)=>(b.id===pid)-(a.id===pid)).map(p=>pcard(p)).join('')}</div>`:''}).join(''):''}
   ${unk.length&&!(c==='Mystery packs'&&!q)?`<h2 class="yr">Jaar nog onbekend <span class="muted">(${unk.length})</span></h2><div class="grid">${unk.map(p=>pcard(p)).join('')}</div>`:''}
   ${!L.length?`<div class="empty">${q?'Niets gevonden.':'Hier staat nog niets. Zodra je de lijst met sets stuurt, vul ik deze categorie.'}</div>`:''}`}
 function home(){
