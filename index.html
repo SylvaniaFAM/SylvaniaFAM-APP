@@ -117,6 +117,9 @@ table.facts td:first-child{color:var(--soft);width:42%}
 .guess{outline:3px solid var(--heart)!important}.gb{position:absolute;z-index:2;top:-8px;right:-4px;background:var(--heart);color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px}
 .bar{height:8px;background:#eee;border-radius:5px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--star),#f5d26b)}
 .packbtn{overflow:visible}.packs>*{flex-basis:46%}
+.catbanner{display:block;width:100%;text-align:left;border:0;margin-top:12px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,var(--blue),var(--green));box-shadow:0 3px 12px #0000000f}.catbanner b{display:block;font-size:17px}.catbanner span{font-size:14px;color:#333}
+.nofoto{display:grid;place-items:center;text-align:center;width:100%;height:100%;color:var(--soft);font-size:13px;font-weight:700;background:repeating-linear-gradient(45deg,#faf6ef,#faf6ef 10px,#f3ede3 10px,#f3ede3 20px)}
+.yr{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;margin-bottom:6px}
 /* mystery pack */
 .stage{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#fff6fb,#f3d9ea 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .pack{position:relative;width:260px;height:340px}
@@ -151,7 +154,7 @@ table.facts td:first-child{color:var(--soft);width:42%}
 const KINDS={konijn:'konijn',kat:'kat',beer:'beer',muis:'muis',eekhoorn:'eekhoorn',hond:'hond',egel:'egel',vos:'vos'};
 const P=(id,name,cat,img,year,land,nr,nieuw,tweede,weetje)=>({id,name,cat,img,year,land,nr,nieuw,tweede,weetje});
 const yr=p=>p.year??'jaar volgt';
-const pim=p=>`<img src="img/${p.img}" alt="${esc(p.name)}" loading="lazy">`;
+const pim=p=>p.img?`<img src="${/^(https?:|data:)/.test(p.img)?'':'img/'}${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`:`<span class="nofoto">📷<br>foto volgt</span>`;
 const BG=['var(--pink)','var(--green)','var(--blue)','var(--yellow)','var(--lila)'];
 const CAT=[
  P('p1','Chocolate Rabbit Family','Families','p-chocolate.jpg',null,'Europa','5655',34.99,25,'De Chocolate Rabbits horen bij de bekendste families.'),
@@ -185,7 +188,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem('sylvatrack-demo'))}catch(e){}
 S=S||{own:{},wish:{},points:5,lastScan:{},digital:{},photos:[],albums:['Mijn favoriete poppetjes','Mijn nieuwste aankopen','Vakantiefoto\'s','Mijn Sylvanian-huisjes','Mijn zelfgemaakte scènes','Vintage verzameling'],tab:'home'};
 const save=()=>{try{localStorage.setItem('sylvatrack-demo',JSON.stringify(S))}catch(e){}};
-const ui={sq:1,sug:[],q:'',cat:null,colView:'echt',colFilter:'Alles',album:'Alle foto\'s',scanPhoto:null,scanPick:null,wishSort:'prio'};
+const ui={catalog:false,cq:'',ccat:null,csort:'oud',sq:1,sug:[],q:'',cat:null,colView:'echt',colFilter:'Alles',album:'Alle foto\'s',scanPhoto:null,scanPick:null,wishSort:'prio'};
 const $=s=>document.querySelector(s);
 const byId=id=>CAT.find(p=>p.id===id);
 const ICON={
@@ -213,11 +216,30 @@ function stats(){const ids=Object.keys(S.own).filter(id=>qty(id)>0);const total=
 function search(q){q=q.toLowerCase().trim();return CAT.filter(p=>!q||[p.name,p.cat,p.land,p.nr,p.series||'',String(p.year??'')].some(v=>String(v).toLowerCase().includes(q)))}
 function pointsCard(){const n=Math.floor(S.points/5);return `<div class="points"><img src="img/bag-magical.jpg" alt="" style="width:58px;border-radius:10px;transform:rotate(-6deg);box-shadow:0 4px 12px #0003"><div class="grow"><h3>${S.points} ${S.points===1?'punt':'punten'}</h3><div class="muted" style="color:#333">Elke scan = 1 punt. 5 punten = 1 digitaal mystery zakje.</div></div><button class="btn pink" data-buy ${S.points<5?'disabled':''}>Open zakje</button></div>`}
 
+function catalog(){
+  const q=ui.cq.toLowerCase().trim(),c=ui.ccat;
+  let L=CAT.filter(p=>(!c||c==='Alles'||p.cat===c)&&(!q||[p.name,p.cat,p.land,p.nr,p.series||'',String(p.year??'')].some(v=>String(v).toLowerCase().includes(q))));
+  const known=L.filter(p=>p.year).sort((a,b)=>ui.csort==='oud'?a.year-b.year||a.name.localeCompare(b.name):b.year-a.year||a.name.localeCompare(b.name));
+  const unk=L.filter(p=>!p.year).sort((a,b)=>a.name.localeCompare(b.name));
+  const years=[...new Set(known.map(p=>p.year))];
+  const decs=[];for(let y=1985;y<=2025;y+=5)decs.push(y);
+  const cats=['Alles',...new Set(CAT.map(p=>p.cat))];
+  return `<div class="row"><button class="iconbtn" data-catback aria-label="Terug">‹</button><div class="grow"><h1 style="font-size:26px">Alle Sylvanian Families</h1><div class="muted">${CAT.length} items · 1985 tot nu</div></div></div>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b5b5b" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cq" placeholder="Zoek op naam, jaar, nummer of land" value="${esc(ui.cq)}" autocomplete="off"></label>
+  <div class="pills" style="margin-top:12px">${cats.map(x=>`<button class="pill ${(c||'Alles')===x?'on':''}" data-ccat="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="muted">Sorteer:</span><button class="pill ${ui.csort==='oud'?'on':''}" data-csort="oud">Oud → nieuw</button><button class="pill ${ui.csort!=='oud'?'on':''}" data-csort="nieuw">Nieuw → oud</button></div>
+  <div class="pills" style="margin-top:6px">${decs.map(y=>`<button class="pill" data-cjump="${y}">${y}</button>`).join('')}</div>
+  ${years.length?'':`<div class="empty" style="margin-top:10px">Nog geen jaartallen ingevuld. Zodra je de lijst met alle sets stuurt, staan ze hier per jaar van 1985 tot 2026.</div>`}
+  ${years.map(y=>`<h2 class="yr" id="y${y}">${y} <span class="muted">(${known.filter(p=>p.year===y).length})</span></h2><div class="grid">${known.filter(p=>p.year===y).map(p=>pcard(p)).join('')}</div>`).join('')}
+  ${unk.length?`<h2 class="yr">Jaar nog onbekend <span class="muted">(${unk.length})</span></h2><div class="grid">${unk.map(p=>pcard(p)).join('')}</div>`:''}
+  ${!L.length?'<div class="empty">Niets gevonden.</div>':''}`}
 function home(){
+  if(ui.catalog)return catalog();
   const st=stats();const res=ui.q||ui.cat?search(ui.q).filter(p=>!ui.cat||ui.cat==='Alle sets'||p.cat===ui.cat):null;
   const fact=FACTS[new Date().getDate()%FACTS.length];
   return `<div class="top"><div class="grow"><h1>SylvaTrack 🐰</h1><div class="muted">Your little collecting world</div></div><button class="iconbtn" data-bell aria-label="Meldingen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#161616" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 21h4"/></svg><span class="dot"></span></button></div>
   <div class="demo">Demo met voorbeeldgegevens: namen, jaartallen en prijzen zijn voorbeelden. De echte catalogus komt in fase 3.</div>
+  <button class="catbanner" data-catopen><b>📖 Alle Sylvanian Families</b><span>Zoek in de hele catalogus, van 1985 tot nu. Tik ❤ voor je verlanglijst.</span></button>
   <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b5b5b" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Zoek families, poppetjes, jaar of nummer" value="${esc(ui.q)}" autocomplete="off"></label>
   ${res?`<h2>${ui.cat?esc(ui.cat):'Zoekresultaten'} <span class="muted">(${res.length})</span> <button class="pill" data-clear>Wissen</button></h2>${res.length?`<div class="grid">${res.map(p=>pcard(p)).join('')}</div>`:'<div class="empty">Niets gevonden. Probeer een andere naam of een jaartal.</div>'}`:`
   <h2>Mijn Sylvanian wereld</h2>
@@ -297,6 +319,7 @@ function galerij(){
 function render(){
   $('#app').innerHTML={home,galerij,scannen,verlanglijst,collectie}[S.tab]();
   $('#tabs').innerHTML=TABS.map(([k,l,bg])=>`<button class="tab ${S.tab===k?'on':''}" data-tab="${k}"><i style="background:${bg}">${ICON[k]}</i>${l}</button>`).join('');
+  const cq=$('#cq');if(cq){cq.oninput=()=>{ui.cq=cq.value;const pos=cq.selectionStart;render();const n=$('#cq');n.focus();n.setSelectionRange(pos,pos)}}
   const q=$('#q');if(q){q.oninput=()=>{ui.q=q.value;ui.cat=null;const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
   const q2=$('#sq2');if(q2)q2.oninput=()=>{$('#sqres').innerHTML=q2.value?search(q2.value).slice(0,6).map(p=>`<button class="card" data-pick="${p.id}"><div class="info"><div class="name">${esc(p.name)}</div><div class="meta">${yr(p)}</div></div></button>`).join(''):''};
   save();
@@ -363,6 +386,11 @@ document.addEventListener('click',e=>{
   if(D.bought){addOwn(D.bought,1,null);delete S.wish[D.bought];toast('⭐ Gekocht en in je collectie');refreshSheet();return}
   if(D.cat){ui.cat=D.cat;ui.q='';render();window.scrollTo(0,0);return}
   if('clear' in D){ui.q='';ui.cat=null;render();return}
+  if('catopen' in D){ui.catalog=true;render();window.scrollTo(0,0);return}
+  if('catback' in D){ui.catalog=false;render();window.scrollTo(0,0);return}
+  if(D.ccat){ui.ccat=D.ccat;render();return}
+  if(D.csort){ui.csort=D.csort;render();return}
+  if(D.cjump){const ys=[...document.querySelectorAll('.yr[id]')].map(e=>+e.id.slice(1));const t=ys.filter(y=>y>=+D.cjump).sort((a,b)=>a-b)[0];const el=t&&document.getElementById('y'+t);if(el)el.scrollIntoView({behavior:'smooth'});else toast('Nog geen sets uit die jaren');return}
   if('bell' in D){sheet(`<div class="row"><h2 class="grow" style="margin:0">Meldingen</h2><button class="iconbtn" data-close>✕</button></div><div class="fact" style="margin-top:12px">🐰 Een leuk weetje! ${esc(FACTS[0])}</div>${Object.keys(S.wish).length?`<div class="fact" style="margin-top:10px;background:var(--pink)">❤ Er staat nog iets leuks op je verlanglijst!</div>`:''}<p class="muted">Echte meldingen op je iPhone (dagelijks, wekelijks, willekeurig of uit) komen in fase 7.</p>`);return}
   if('buy' in D){openPack();return}
   if('packdone' in D){$('.stage').remove();S.tab='collectie';ui.colView='digi';render();window.scrollTo(0,0);return}
@@ -396,6 +424,7 @@ function onFile(inp){inp.onchange=()=>{const f=inp.files[0];if(!f)return;const f
   readImg(f,src=>{if(forGal||S.tab==='galerij'){S.photos.unshift({id:'f'+Date.now(),src,title:'',date:today(),album:ui.album.startsWith('Alle')||ui.album==='Favorieten'?'':ui.album,fav:false,product:''});render();toast('📸 Foto bewaard')}else startScan(src)})}}
 onFile($('#camIn'));onFile($('#galIn'));
 render();
+fetch('catalogus.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;let n=0;for(const x of list){if(!x||!x.name)continue;const id='c'+(x.id||x.name).toString().toLowerCase().replace(/[^a-z0-9]+/g,'-');if(CAT.some(p=>p.id===id))continue;CAT.push({id,name:String(x.name),cat:String(x.categorie||x.cat||'Alle sets'),img:x.foto||x.img||null,year:+x.jaar||+x.year||null,land:String(x.land||'onbekend'),nr:String(x.nummer||x.nr||'onbekend'),nieuw:x.nieuwprijs??null,tweede:x.tweedehands??null,weetje:x.weetje||null});n++}if(n)render()}).catch(()=>{});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
