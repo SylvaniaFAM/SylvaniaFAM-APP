@@ -1,4 +1,4 @@
-const C='sylvatrack-v57';
+const C='sylvatrack-v58';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
