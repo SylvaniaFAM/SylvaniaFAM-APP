@@ -110,7 +110,7 @@ table.facts td:first-child{color:var(--soft);width:42%}
 .popfig{width:140px!important;height:140px!important;left:60px!important}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mini3{border:0;background:#fff;border-radius:14px;padding:6px;box-shadow:0 2px 8px #0000000f;text-align:center}.mini3 img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.mini3 span{display:block;font-size:12px;font-weight:700;line-height:1.2;margin-top:4px}
 .m3pic{display:block;position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff}.m3pic img{width:100%;height:100%;object-fit:contain;display:block}.m3pic img.myph{object-fit:cover}
-.mini3{position:relative;cursor:pointer}.mini3.have{outline:2px solid var(--star)}.mini3.miss span:last-of-type{color:var(--soft)}
+.mini3{position:relative;cursor:pointer}.mini3.have{outline:2px solid var(--star)}.mini3.miss>span:not(.m3pic){color:var(--soft)}.nn{display:block;font-size:11px;color:#a0a0a0;font-weight:700}
 .sil{position:absolute;inset:0;background:#f1f0ee}.sil img{filter:grayscale(1) brightness(.55) contrast(9) drop-shadow(0 6px 6px #0006);opacity:.28;mix-blend-mode:multiply}
 .silq{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:900;color:#9a9a9a;text-shadow:0 2px 4px #fff}
 .mini3.secret.miss{outline:2px dashed #c7b7ef}.m3c{position:absolute;top:4px;left:4px;background:var(--star);border-radius:10px;padding:0 7px;font-size:12px;font-weight:900;font-style:normal}
@@ -262,7 +262,7 @@ const packFigs=sk=>DIG.filter(d=>d.s===sk);
 const packHave=sk=>packFigs(sk).filter(d=>qty('f'+d.id)>0).length;
 function packGrid(sk,pick,guess){return `<div class="grid3">${packFigs(sk).map(d=>{const have=qty('f'+d.id)>0,my=S.myphoto?.[d.id];
   const inner=have?`<img src="${my||'img/'+d.img}" alt="" class="${my?'myph':''}">`:`<span class="sil"><img src="img/${d.img}" alt=""></span><b class="silq">?</b>`;
-  return `<${pick?`button data-pick="f${d.id}"`:'div'} class="mini3 ${have?'have':'miss'} ${d.rar===3?'secret':''} ${guess==='f'+d.id?'guess':''}">${guess==='f'+d.id?'<i class="gb">Beste gok</i>':''}<span class="m3pic">${inner}</span><span>${have?esc(d.name):d.rar===3?'Geheim':'Nog niet'}</span>${have&&qty('f'+d.id)>1?`<em class="m3c">×${qty('f'+d.id)}</em>`:''}</${pick?'button':'div'}>`}).join('')}</div>`}
+  return `<${pick?`button data-pick="f${d.id}"`:'div'} class="mini3 ${have?'have':'miss'} ${d.rar===3?'secret':''} ${guess==='f'+d.id?'guess':''}">${guess==='f'+d.id?'<i class="gb">Beste gok</i>':''}<span class="m3pic">${inner}</span><span>${d.rar===3&&!have?'Geheim poppetje':esc(d.name)}</span>${have?'':'<small class="nn">nog niet</small>'}${have&&qty('f'+d.id)>1?`<em class="m3c">×${qty('f'+d.id)}</em>`:''}</${pick?'button':'div'}>`}).join('')}</div>`}
 function packHead(sk){const n=packFigs(sk).length,h=packHave(sk);return `<div class="row" style="margin:6px 0 10px"><img src="img/${SERIES[sk][1]}" alt="" style="width:46px;border-radius:8px"><div class="grow"><b>${esc(SERIES[sk][0])}</b><div class="bar"><i style="width:${Math.round(h/n*100)}%"></i></div><div class="muted">${h} van ${n} gevonden</div></div></div>`}
 function thumb(src,cb){const im=new Image();im.onload=()=>{const m=360,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};im.onerror=()=>cb(null);im.src=src}
 function scannen(){
