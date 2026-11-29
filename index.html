@@ -186,17 +186,20 @@ const CATS=[['Families','cat-families.jpg'],['Alle sets','cat-sets.jpg'],['Baby\
 const CATF={'Alles':()=>true,'Alle sets':()=>true,"Baby's":p=>p.cat==="Baby's",'Mystery packs':p=>p.cat==='Mystery packs'||(p.cat==='Losse poppetjes'&&!!p.series),'Europese uitgaven':p=>p.land==='Europa'};
 const inCat=(p,c)=>!c||(CATF[c]?CATF[c](p):p.cat===c);
 const SERIES={x:['Mijn eigen serie','bag-magical.jpg'],b:['Blooming Baby Friends','bag-blooming.jpg'],m:['Magical Baby','bag-magical.jpg'],j:['Japanse feeënserie','bag-fairy.jpg'],a:['40th Anniversary Rabbit Babies','bag-40th.jpg'],h:['Baby Hamburger Shop','bag-burger.jpg']};
+// Per poppetje: witte foto (overzicht, grijs, scannen) en themafoto (poppetjespagina, zakje openen)
+const FIMG={m5:'f-m5-wit.jpg'};
+const THEMA={m5:'f-m5-thema.jpg'};
 const DIG=[['x1','Konijnenbaby in blauw pakje',1],['b1','Katje met bloemparaplu',0],['b2','Paddenstoelbaby',1],['b3','Vosje met bloemenrok',0],['b4','Boombaby',2],['b5','Lammetje-fee',1],['b6','Woestijnvosje met bloem',0],['b7','Gestreept katje met gieter',0],['b8','Slaapkonijntje in bloemknop',3],
  ['m1','Poedeltje met bezem',0],['m2','Heksenkatje',2],['m3','Melkkonijntje met toverketel',0],['m4','Karamelhondje met toverstaf',1],['m5','Dalmatiërtje met lamp',1],['m6','Konijntje met toverboek',0],['m7','Tovermolletje',3],
  ['h1','Frisdrankbaby',0],['h2','Hamburgerbaby',1],['h3','Frietkonijntje',0],['h4','Sla-eekhoorntje',0],['h5','Ketchupkonijntje',1],['h6','Hotdogbaby',2],
  ['a1','Roze konijnenpakje',0],['a2','Geel konijnenpakje',0],['a3','Paars konijnenpakje',1],['a4','Rood stippenpakje',1],['a5','Mintgroen konijnenpakje',2],
- ['j1','Chocoladekonijntje met oorbellen',1],['j2','Eekhoorntje met paddenstoelparaplu',0],['j3','Zeehondje met kikkermuts',0],['j4','Bloemenbaby',0],['j5','Katje in slakkenpakje',1],['j6','Hertje met bloemenponcho',2],['j7','Zeeottertje in steenpakje',1],['j8','Lattekatje met bloemenkroon',3]
-].map(a=>({id:a[0],name:a[1],rar:a[2],s:a[0][0],img:'f-'+a[0]+'.jpg?v=2'}));
+ ['j1','Chocoladekonijntje met oorbellen',1],['j2','Eekhoorntje met paddenstoelparaplu',0],['j3','Zeehondje met kikkermuts',0],['j4','Bloemenbaby',0],['j5','Katje in slakkenpakje',1],['j6','Hertje met bloemenponcho',2],['j7','Zeeottertje in steenpakje',1],['j8','Bloemenkroonkatje',3]
+].map(a=>({id:a[0],name:a[1],rar:a[2],s:a[0][0],img:FIMG[a[0]]||'f-'+a[0]+'.jpg?v=2',thema:THEMA[a[0]]||null}));
 const PACKOF={p6:'b',p7:'m',p8:'j',p9:'a',p10:'h'};
-const ACC={m1:'bezem',m2:'heksenpakje',m3:'toverketel',m4:'toverstaf',m5:'wonderlamp',m6:'toverboek',j1:'oorbellen met edelsteentjes (zittend)',j2:'paddenstoelparaplu (zittend)',j3:'kikkermuts (kruipend)',j5:'slakkenhuisje',j6:'bloemenponcho en hoedje',j7:'steenpakje en een klein steenvriendje',j8:'bloemenkroon',b1:'bloemparaplu',b3:'tulp',b5:'wolkje',b6:'bloem op wolkje',b7:'gieter',b8:'bloemknop'};
+const ACC={m1:'bezem',m2:'heksenpakje',m3:'toverketel',m4:'toverstaf',m5:'wonderlamp',m6:'toverboek',j1:'oorbellen met edelsteentjes (zittend)',j2:'paddenstoelparaplu (zittend)',j3:'kikkermuts (kruipend)',j5:'slakkenhuisje',j6:'bloemenponcho en hoedje',j7:'steenpakje en een klein steenvriendje',b1:'bloemparaplu',b3:'tulp',b5:'wolkje',b6:'bloem op wolkje',b7:'gieter',b8:'bloemknop'};
 const SYEAR={b:2024,j:2025,a:2025,m:2021,h:2026};for(const[pid,k]of Object.entries(PACKOF)){const p=CAT.find(x=>x.id===pid);if(p)p.year=SYEAR[k]}
 for(const[pid,y]of Object.entries({p1:2022,p2:2021,p4:2026,p5:2025})){const p=CAT.find(x=>x.id===pid);if(p)p.year=y}
-DIG.filter(d=>d.s!=='x').forEach(d=>CAT.push({id:'f'+d.id,name:d.name,cat:'Losse poppetjes',img:d.img,year:SYEAR[d.s]||null,land:'jh a'.includes(d.s)?'Japan':'Europa',nr:'onbekend',nieuw:null,tweede:null,series:SERIES[d.s][0],weetje:'Uit de serie '+SERIES[d.s][0]+'.'+(ACC[d.id]?' Hoort erbij: '+ACC[d.id]+'.':'')}));
+DIG.filter(d=>d.s!=='x').forEach(d=>CAT.push({id:'f'+d.id,name:d.name,cat:'Losse poppetjes',img:d.img,year:SYEAR[d.s]||null,land:'jh a'.includes(d.s)?'Japan':'Europa',nr:'onbekend',nieuw:null,tweede:null,series:SERIES[d.s][0],thema:d.thema,weetje:'Uit de serie '+SERIES[d.s][0]+'.'+(ACC[d.id]?' Hoort erbij: '+ACC[d.id]+'.':'')}));
 const RAR=['Gewoon','Zeldzaam','Superzeldzaam','Geheim mystery'];
 const FACTS=['Sylvanian Families verscheen voor het eerst in 1985 in Japan, gemaakt door het bedrijf Epoch.','In Amerika heten Sylvanian Families "Calico Critters".','De poppetjes zijn bedekt met een zacht fluweelachtig laagje, dat heet "flocking".','Elke familie heeft een eigen achternaam, zoals de Chocolate Rabbits.'];
 const today=()=>new Date().toISOString().slice(0,10);
@@ -354,7 +357,7 @@ function openPackSheet(sk){sheet(`<div class="row"><h2 class="grow" style="margi
 function openProduct(id){
   const p=byId(id),o=S.own[id],w=S.wish[id];
   const d=sheet(`<div class="row"><h2 class="grow" style="margin:0">${esc(p.name)}</h2><button class="iconbtn" data-close aria-label="Sluiten">✕</button></div>
-  <div class="card" style="margin-top:12px"><div class="pic photo" style="aspect-ratio:4/3">${pim(p)}</div></div>
+  <div class="card" style="margin-top:12px">${p.thema?`<div class="pic" style="aspect-ratio:1"><img src="img/${esc(p.thema)}" alt="${esc(p.name)}"></div>`:`<div class="pic photo" style="aspect-ratio:4/3">${pim(p)}</div>`}</div>
   <div class="row" style="margin-top:12px"><button class="btn soft grow" data-wish="${id}">${heart(!!w)} ${w?'Op verlanglijst':'Verlanglijst'}</button><button class="btn soft grow" data-star="${id}">${star(qty(id)>0)} ${qty(id)?'In collectie':'Collectie'}</button></div>
   ${qty(id)?`<h2>Ik heb er</h2><div class="stepper"><button data-q="${id}|-1">−</button><b>${qty(id)}</b><button data-q="${id}|1">+</button><span class="muted">${qty(id)>1?(qty(id)-1)+' dubbel':''}</span></div>`:''}
   ${w?`<h2>Verlanglijst</h2><div class="row" style="flex-wrap:wrap"><span class="muted">Prioriteit</span>${['Hoog','Normaal','Laag'].map((l,i)=>`<button class="pill ${w.prio===i?'on':''}" data-setprio="${id}|${i}">${l}</button>`).join('')}</div><div class="stepper" style="margin-top:8px"><span class="muted">Nog gewenst</span><button data-want="${id}|-1">−</button><b>${w.want}</b><button data-want="${id}|1">+</button></div><button class="btn" style="margin-top:10px" data-bought="${id}">Gekocht! Naar collectie</button>`:''}
@@ -393,7 +396,7 @@ function openPack(){
   const roll=Math.random();const r=roll<.1?2:roll<.38?1:0;const sk=ui.shopPick;if(!sk)return;let pool=DIG.filter(d=>d.s===sk&&d.rar===r);if(!pool.length)pool=DIG.filter(d=>d.s===sk&&d.rar<3);if(Math.random()<.08){const sec=DIG.filter(d=>d.s===sk&&d.rar===3);if(sec.length)pool=sec}const fs=pool[0].s;const f=pool[Math.floor(Math.random()*pool.length)];
   S.digital[f.id]=(S.digital[f.id]||0)+1;save();const bag='img/'+SERIES[sk][1];
   const st=document.createElement('div');st.className='stage';
-  st.innerHTML=`<div class="pack"><div class="glow"></div><div class="bag"><img class="bagbody" src="${bag}" alt=""><img class="bagtop" src="${bag}" alt=""></div><div class="popfig"><img src="img/${f.img}" alt=""></div>
+  st.innerHTML=`<div class="pack"><div class="glow"></div><div class="bag"><img class="bagbody" src="${bag}" alt=""><img class="bagtop" src="${bag}" alt=""></div><div class="popfig"><img src="img/${f.thema||f.img}" alt=""></div>
   <svg class="hand" viewBox="0 0 110 130"><defs><linearGradient id="sk" x1="0" x2="1"><stop offset="0" stop-color="#f9dcc6"/><stop offset="1" stop-color="#eebc9c"/></linearGradient></defs><g fill="url(#sk)" stroke="#d29a78" stroke-width="1.5"><rect x="22" y="6" width="16" height="54" rx="8"/><rect x="40" y="0" width="16" height="60" rx="8"/><rect x="58" y="4" width="16" height="56" rx="8"/><rect x="76" y="16" width="15" height="46" rx="7.5"/><path d="M14 62 Q6 40 22 46 L24 56 Q26 52 92 54 L92 90 Q92 128 54 128 Q18 128 14 92 Z"/></g><g fill="#fff" opacity=".55"><rect x="26" y="10" width="5" height="10" rx="2.5"/><rect x="44" y="5" width="5" height="10" rx="2.5"/><rect x="62" y="9" width="5" height="10" rx="2.5"/><rect x="80" y="20" width="5" height="9" rx="2.5"/></g></svg></div>
   <div class="reveal"><span class="rar r${f.rar}">${RAR[f.rar]}</span><h1 style="margin:8px 0">${esc(f.name)}</h1><p class="muted">${esc(SERIES[f.s][0])} · ${S.digital[f.id]>1?'Dubbel! Je hebt er nu '+S.digital[f.id]:'Nieuw in je digitale collectie!'}</p><button class="btn" data-packdone>Naar mijn digitale collectie</button></div>`;
   document.body.appendChild(st);requestAnimationFrame(()=>st.firstElementChild.classList.add('go'));
