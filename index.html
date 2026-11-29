@@ -60,6 +60,17 @@ h3{margin:0;font-size:16px;font-weight:800}
 .fact{background:var(--green);border-radius:20px;padding:14px 16px}
 .points{background:linear-gradient(135deg,var(--lila),var(--pink));border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px}
 .points .grow{flex:1}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shopc{position:relative;background:var(--card);border:2px solid transparent;border-radius:20px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:inherit;color:#161616;box-shadow:0 3px 12px #0000000d;cursor:pointer}
+.shopc img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fbf6fa}
+.shopc b{font-size:14px;line-height:1.2}
+.shopc .muted{font-size:12px}
+.shopc .price{background:#fff1c9;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
+.shopc.on{border-color:#f39ab0;background:#fff4f7}
+.shopc .tick{position:absolute;top:8px;right:8px;background:#f39ab0;color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:900}
+.buybar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;margin:14px 0 6px;background:linear-gradient(135deg,var(--lila),var(--pink));border-radius:20px;padding:12px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px #0000001f}
+.buybar img{width:52px;border-radius:10px;transform:rotate(-6deg)}
+.buybar .btn{white-space:nowrap}
 .btn{border:0;border-radius:16px;min-height:46px;padding:0 18px;font-weight:800;background:var(--ink);color:#fff}
 .btn.soft{background:var(--card);color:var(--ink);box-shadow:0 2px 8px #00000014}
 .btn.pink{background:var(--heart);color:#fff}
@@ -219,7 +230,11 @@ function stats(){const ids=Object.keys(S.own).filter(id=>qty(id)>0);const total=
   const value=ids.reduce((a,id)=>a+qty(id)*(byId(id).tweede||0),0);
   return{total,uniq:ids.length,dub:total-ids.length,pct:Math.round(ids.length/CAT.length*100),value}}
 function search(q){q=q.toLowerCase().trim();return CAT.filter(p=>!q||[p.name,p.cat,p.land,p.nr,p.series||'',String(p.year??'')].some(v=>String(v).toLowerCase().includes(q)))}
-function pointsCard(){const n=Math.floor(S.points/5);return `<div class="points"><img src="img/bag-magical.jpg" alt="" style="width:58px;border-radius:10px;transform:rotate(-6deg);box-shadow:0 4px 12px #0003"><div class="grow"><h3>${S.points} ${S.points===1?'punt':'punten'}</h3><div class="muted" style="color:#333">Elke scan = 1 punt. 5 punten = 1 digitaal mystery zakje.</div></div><button class="btn pink" data-buy ${S.points<5?'disabled':''}>Open zakje</button></div>`}
+function pointsCard(shop){return `<div class="points"><img src="img/bag-magical.jpg" alt="" style="width:58px;border-radius:10px;transform:rotate(-6deg);box-shadow:0 4px 12px #0003"><div class="grow"><h3>${S.points} ${S.points===1?'punt':'punten'}</h3><div class="muted" style="color:#333">Elke scan = 1 punt. 5 punten = 1 digitaal mystery zakje.</div></div>${shop?'':`<button class="btn pink" data-toshop>🛍️ Winkel</button>`}</div>`}
+const SHOPK=['b','m','j','a','h'];
+function shop(){const sel=ui.shopPick;return `<h2>🛍️ Winkel <span class="muted">kies je mystery zakje</span></h2>
+<div class="shopgrid">${SHOPK.map(k=>{const f=DIG.filter(d=>d.s===k),h=f.filter(d=>S.digital[d.id]).length;return `<button class="shopc ${sel===k?'on':''}" data-shop="${k}"><img src="img/${SERIES[k][1]}" alt=""><b>${esc(SERIES[k][0])}</b><span class="muted">${h} van ${f.length} gevonden</span><span class="price">5 punten</span>${sel===k?'<span class="tick">✓</span>':''}</button>`}).join('')}</div>
+<div class="buybar">${sel?`<img src="img/${SERIES[sel][1]}" alt=""><div class="grow"><b>${esc(SERIES[sel][0])}</b><div class="muted">${S.points>=5?'Klaar om te openen!':'Nog '+(5-S.points)+' '+(5-S.points===1?'punt':'punten')+' nodig. Scan meer poppetjes.'}</div></div><button class="btn pink" data-buy ${S.points<5?'disabled':''}>Open zakje</button>`:`<div class="grow muted" style="text-align:center;padding:10px 0">Tik hierboven op een zakje om het te kiezen.</div>`}</div>`}
 
 function catalog(){
   const q=ui.cq.toLowerCase().trim(),c=ui.ccat;
@@ -304,7 +319,7 @@ function verlanglijst(){
 function collectie(){
   const st=stats();
   const seg=`<div class="seg"><button class="${ui.colView==='echt'?'on':''}" data-cv="echt">⭐ Mijn collectie</button><button class="${ui.colView==='digi'?'on':''}" data-cv="digi">✨ Digitaal</button></div>`;
-  if(ui.colView==='digi'){const have=DIG.filter(d=>S.digital[d.id]);return `<h1>Collectie</h1>${seg}${pointsCard()}<h2>Digitale poppetjes <span class="muted">${have.length} van ${DIG.length}</span></h2>
+  if(ui.colView==='digi'){const have=DIG.filter(d=>S.digital[d.id]);return `<h1>Collectie</h1>${seg}${pointsCard(1)}${shop()}<h2>Digitale poppetjes <span class="muted">${have.length} van ${DIG.length}</span></h2>
   <div class="grid">${DIG.map(d=>{const n=S.digital[d.id]||0;return `<div class="card"><div class="pic">${n?`<img src="img/${d.img}" alt="">`:`<img src="img/${d.img}" alt="" class="locked"><b class="q">?</b>`}${n>1?`<span class="count">×${n}</span>`:''}</div><div class="info"><div class="name">${n?esc(d.name):d.rar===3?'Geheim poppetje':'Nog niet gevonden'}</div><div class="meta">${esc(SERIES[d.s][0])}</div><span class="rar r${d.rar}">${RAR[d.rar]}</span></div></div>`}).join('')}</div>`}
   const F=['Alles','Losse poppetjes','Families','Mystery packs','Dubbel','Waarde'];
   let ids=Object.keys(S.own).filter(id=>qty(id)>0);const f=ui.colFilter;
@@ -370,8 +385,8 @@ function startScan(src){ui.scanPhoto=src;ui.scanPick=null;ui.scanPack=null;
   ui.sug=[];ui.matching=true;render();
   rank(src).then(ids=>{ui.sug=ids.slice(0,6)}).catch(()=>{ui.sug=CAT.slice(0,4).map(p=>p.id)}).finally(()=>{ui.matching=false;if(ui.scanPhoto===src&&!ui.scanPick)render()})}
 function openPack(){
-  if(S.points<5)return;S.points-=5;
-  const roll=Math.random();const r=roll<.1?2:roll<.38?1:0;const SK=['b','m','j','a','h'];const sk=SK[Math.floor(Math.random()*SK.length)];let pool=Math.random()<.25?DIG.filter(d=>d.s==='x'):DIG.filter(d=>d.s===sk&&d.rar===r);if(!pool.length)pool=DIG.filter(d=>d.s===sk&&d.rar<3);if(Math.random()<.08){const sec=DIG.filter(d=>d.s===sk&&d.rar===3);if(sec.length)pool=sec}const fs=pool[0].s;const f=pool[Math.floor(Math.random()*pool.length)];
+  if(S.points<5||!ui.shopPick)return;S.points-=5;
+  const roll=Math.random();const r=roll<.1?2:roll<.38?1:0;const sk=ui.shopPick;if(!sk)return;let pool=DIG.filter(d=>d.s===sk&&d.rar===r);if(!pool.length)pool=DIG.filter(d=>d.s===sk&&d.rar<3);if(Math.random()<.08){const sec=DIG.filter(d=>d.s===sk&&d.rar===3);if(sec.length)pool=sec}const fs=pool[0].s;const f=pool[Math.floor(Math.random()*pool.length)];
   S.digital[f.id]=(S.digital[f.id]||0)+1;save();const bag='img/'+SERIES[sk][1];
   const st=document.createElement('div');st.className='stage';
   st.innerHTML=`<div class="pack"><div class="glow"></div><div class="bag"><img class="bagbody" src="${bag}" alt=""><img class="bagtop" src="${bag}" alt=""></div><div class="popfig"><img src="img/${f.img}" alt=""></div>
@@ -399,6 +414,8 @@ document.addEventListener('click',e=>{
   if(D.cjump){const ys=[...document.querySelectorAll('.yr[id]')].map(e=>+e.id.slice(1));const t=ys.filter(y=>y>=+D.cjump).sort((a,b)=>a-b)[0];const el=t&&document.getElementById('y'+t);if(el)el.scrollIntoView({behavior:'smooth'});else toast('Nog geen sets uit die jaren');return}
   if('bell' in D){sheet(`<div class="row"><h2 class="grow" style="margin:0">Meldingen</h2><button class="iconbtn" data-close>✕</button></div><div class="fact" style="margin-top:12px">🐰 Een leuk weetje! ${esc(FACTS[0])}</div>${Object.keys(S.wish).length?`<div class="fact" style="margin-top:10px;background:var(--pink)">❤ Er staat nog iets leuks op je verlanglijst!</div>`:''}<p class="muted">Echte meldingen op je iPhone (dagelijks, wekelijks, willekeurig of uit) komen in fase 7.</p>`);return}
   if('buy' in D){openPack();return}
+  if(D.shop){ui.shopPick=D.shop;render();return}
+  if('toshop' in D){S.tab='collectie';ui.colView='digi';render();setTimeout(()=>{const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('Winkel'));h&&h.scrollIntoView({behavior:'smooth'})},50);return}
   if('packdone' in D){$('.stage').remove();S.tab='collectie';ui.colView='digi';render();window.scrollTo(0,0);return}
   if('cam' in D){$('#camIn').click();return}
   if('nocam' in D){startScan('');return}
