@@ -120,6 +120,9 @@ table.facts td:first-child{color:var(--soft);width:42%}
 .catbanner{display:block;width:100%;text-align:left;border:0;margin-top:12px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,var(--blue),var(--green));box-shadow:0 3px 12px #0000000f}.catbanner b{display:block;font-size:17px}.catbanner span{font-size:14px;color:#333}
 .nofoto{display:grid;place-items:center;text-align:center;width:100%;height:100%;color:var(--soft);font-size:13px;font-weight:700;background:repeating-linear-gradient(45deg,#faf6ef,#faf6ef 10px,#f3ede3 10px,#f3ede3 20px)}
 .yr{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;margin-bottom:6px}
+.catimg small{display:block;font-size:12px;color:var(--soft);font-weight:700}
+.banner{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;height:150px;box-shadow:0 3px 14px #00000014}.banner img{width:100%;height:100%;object-fit:cover}.banner b,.banner span{position:absolute;left:14px;color:#fff;text-shadow:0 2px 8px #0008}.banner b{bottom:30px;font-size:24px;font-weight:900}.banner span{bottom:10px;font-size:14px;font-weight:700}
+.banner:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,#0006)}.banner b,.banner span{z-index:1}
 /* mystery pack */
 .stage{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#fff6fb,#f3d9ea 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .pack{position:relative;width:260px;height:340px}
@@ -169,6 +172,8 @@ const CAT=[
  P('p8','Japanse baby-feeënserie','Mystery packs','bag-fairy.jpg',null,'Japan','onbekend',6.99,9,'Japanse uitgave, ook met 8 verschillende baby\'s.')
 ];
 const CATS=[['Families','cat-families.jpg'],['Alle sets','cat-sets.jpg'],['Baby\'s','cat-babys.jpg'],['Vintage','cat-vintage.jpg'],['Mystery packs','cat-mystery.jpg'],['Accessoires','cat-accessoires.jpg'],['Limited editions','p-corgi.jpg'],['Japanse exclusives','p-citrus.jpg'],['Losse poppetjes','p-husky.jpg'],['Blind bags','bag-magical.jpg'],['Europese uitgaven','p-chocolate.jpg'],['Huisjes en winkels','cat-sets.jpg']];
+const CATF={'Alles':()=>true,'Alle sets':()=>true,"Baby's":p=>p.cat==='Losse poppetjes'||p.cat==="Baby's",'Blind bags':p=>p.cat==='Mystery packs','Europese uitgaven':p=>p.land==='Europa'};
+const inCat=(p,c)=>!c||(CATF[c]?CATF[c](p):p.cat===c);
 const SERIES={x:['Mijn eigen serie','bag-magical.jpg'],b:['Blooming Baby Friends','bag-blooming.jpg'],m:['Magical Baby','bag-magical.jpg'],j:['Japanse feeënserie','bag-fairy.jpg'],a:['40th Anniversary Rabbit Babies','bag-40th.jpg'],h:['Baby Hamburger Shop','bag-burger.jpg']};
 const DIG=[['x1','Konijnenbaby in blauw pakje',1],['b1','Katje met bloemparaplu',0],['b2','Paddenstoelbaby',1],['b3','Vosje met bloemenrok',0],['b4','Boombaby',2],['b5','Lammetje-fee',1],['b6','Woestijnvosje met bloem',0],['b7','Gestreept katje met gieter',0],['b8','Slaapkonijntje in bloemknop',3],
  ['m1','Poedeltje met bezem',0],['m2','Heksenkatje',2],['m3','Konijntje-tovenaar',0],['m4','Hondje met toverstaf',1],['m5','Dalmatiërtje met lamp',1],['m6','Konijntje met toverboek',0],['m7','Tovermolletje',3],
@@ -218,13 +223,14 @@ function pointsCard(){const n=Math.floor(S.points/5);return `<div class="points"
 
 function catalog(){
   const q=ui.cq.toLowerCase().trim(),c=ui.ccat;
-  let L=CAT.filter(p=>(!c||c==='Alles'||p.cat===c)&&(!q||[p.name,p.cat,p.land,p.nr,p.series||'',String(p.year??'')].some(v=>String(v).toLowerCase().includes(q))));
+  let L=CAT.filter(p=>inCat(p,c)&&(!q||[p.name,p.cat,p.land,p.nr,p.series||'',String(p.year??'')].some(v=>String(v).toLowerCase().includes(q))));
   const known=L.filter(p=>p.year).sort((a,b)=>ui.csort==='oud'?a.year-b.year||a.name.localeCompare(b.name):b.year-a.year||a.name.localeCompare(b.name));
   const unk=L.filter(p=>!p.year).sort((a,b)=>a.name.localeCompare(b.name));
   const years=[...new Set(known.map(p=>p.year))];
   const decs=[];for(let y=1985;y<=2025;y+=5)decs.push(y);
-  const cats=['Alles',...new Set(CAT.map(p=>p.cat))];
-  return `<div class="row"><button class="iconbtn" data-catback aria-label="Terug">‹</button><div class="grow"><h1 style="font-size:26px">Alle Sylvanian Families</h1><div class="muted">${CAT.length} items · 1985 tot nu</div></div></div>
+  const cats=['Alles',...CATS.map(x=>x[0]).filter(n=>n!=='Alle sets')];const ban=CATS.find(x=>x[0]===c);
+  return `<div class="row"><button class="iconbtn" data-catback aria-label="Terug">‹</button><div class="grow"><h1 style="font-size:26px">${c&&c!=='Alles'&&c!=='Alle sets'?esc(c):'Alle Sylvanian Families'}</h1><div class="muted">${L.length} items · 1985 tot nu</div></div></div>
+  ${ban&&c!=='Alle sets'?`<div class="banner"><img src="img/${ban[1]}" alt=""><b>${esc(c)}</b><span>${L.length} ${L.length===1?'item':'items'}</span></div>`:''}
   <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b5b5b" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cq" placeholder="Zoek op naam, jaar, nummer of land" value="${esc(ui.cq)}" autocomplete="off"></label>
   <div class="pills" style="margin-top:12px">${cats.map(x=>`<button class="pill ${(c||'Alles')===x?'on':''}" data-ccat="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <div class="row" style="flex-wrap:wrap;gap:6px"><span class="muted">Sorteer:</span><button class="pill ${ui.csort==='oud'?'on':''}" data-csort="oud">Oud → nieuw</button><button class="pill ${ui.csort!=='oud'?'on':''}" data-csort="nieuw">Nieuw → oud</button></div>
@@ -232,7 +238,7 @@ function catalog(){
   ${years.length?'':`<div class="empty" style="margin-top:10px">Nog geen jaartallen ingevuld. Zodra je de lijst met alle sets stuurt, staan ze hier per jaar van 1985 tot 2026.</div>`}
   ${years.map(y=>`<h2 class="yr" id="y${y}">${y} <span class="muted">(${known.filter(p=>p.year===y).length})</span></h2><div class="grid">${known.filter(p=>p.year===y).map(p=>pcard(p)).join('')}</div>`).join('')}
   ${unk.length?`<h2 class="yr">Jaar nog onbekend <span class="muted">(${unk.length})</span></h2><div class="grid">${unk.map(p=>pcard(p)).join('')}</div>`:''}
-  ${!L.length?'<div class="empty">Niets gevonden.</div>':''}`}
+  ${!L.length?`<div class="empty">${q?'Niets gevonden.':'Hier staat nog niets. Zodra je de lijst met sets stuurt, vul ik deze categorie.'}</div>`:''}`}
 function home(){
   if(ui.catalog)return catalog();
   const st=stats();const res=ui.q||ui.cat?search(ui.q).filter(p=>!ui.cat||ui.cat==='Alle sets'||p.cat===ui.cat):null;
@@ -246,7 +252,7 @@ function home(){
   <div class="grid"><button class="stat" style="background:var(--yellow)" data-tab="collectie">${star(true)}<b>${st.total}</b>Mijn collectie</button><button class="stat" style="background:var(--pink)" data-tab="verlanglijst">${heart(true)}<b>${Object.keys(S.wish).length}</b>Verlanglijst</button></div>
   <div style="margin-top:12px">${pointsCard()}</div>
   <h2>Ontdek Sylvanian Families</h2>
-  <div class="grid">${CATS.map(([n,img])=>`<button class="catimg" data-cat="${esc(n)}"><img src="img/${img}" alt="" loading="lazy"><span>${esc(n)}</span></button>`).join('')}</div>
+  <div class="grid">${CATS.map(([n,img])=>{const k=CAT.filter(p=>inCat(p,n)).length;return `<button class="catimg" data-cat="${esc(n)}"><img src="img/${img}" alt="" loading="lazy"><span>${esc(n)}</span><small>${k?k+' items':'binnenkort'}</small></button>`}).join('')}</div>
   <h2>Inspiratie</h2><div class="hscroll">${[['cat-families.jpg','Een hele tribune vol families'],['p-husky.jpg','Husky\'s in de sneeuw'],['cat-babys.jpg','Baby\'s op een rij'],['cat-vintage.jpg','Vintage schatten']].map(([i,t])=>`<figure class="insp"><img src="img/${i}" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div>
   <h2>Wist je dat?</h2><div class="fact">🐰 ${esc(fact)}</div>
   <h2>Nieuw verschenen</h2><div class="hscroll">${CAT.slice(3,8).map(p=>pcard(p)).join('')}</div>`}`;
@@ -320,7 +326,7 @@ function render(){
   $('#app').innerHTML={home,galerij,scannen,verlanglijst,collectie}[S.tab]();
   $('#tabs').innerHTML=TABS.map(([k,l,bg])=>`<button class="tab ${S.tab===k?'on':''}" data-tab="${k}"><i style="background:${bg}">${ICON[k]}</i>${l}</button>`).join('');
   const cq=$('#cq');if(cq){cq.oninput=()=>{ui.cq=cq.value;const pos=cq.selectionStart;render();const n=$('#cq');n.focus();n.setSelectionRange(pos,pos)}}
-  const q=$('#q');if(q){q.oninput=()=>{ui.q=q.value;ui.cat=null;const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
+  const q=$('#q');if(q){q.oninput=()=>{ui.catalog=true;ui.ccat=null;ui.cq=q.value;render();const n=$('#cq');n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
   const q2=$('#sq2');if(q2)q2.oninput=()=>{$('#sqres').innerHTML=q2.value?search(q2.value).slice(0,6).map(p=>`<button class="card" data-pick="${p.id}"><div class="info"><div class="name">${esc(p.name)}</div><div class="meta">${yr(p)}</div></div></button>`).join(''):''};
   save();
 }
@@ -384,9 +390,9 @@ document.addEventListener('click',e=>{
   if(D.want){const[id,n]=D.want.split('|');S.wish[id].want=Math.max(1,S.wish[id].want+ +n);refreshSheet();return}
   if(D.setprio){const[id,n]=D.setprio.split('|');S.wish[id].prio=+n;refreshSheet();return}
   if(D.bought){addOwn(D.bought,1,null);delete S.wish[D.bought];toast('⭐ Gekocht en in je collectie');refreshSheet();return}
-  if(D.cat){ui.cat=D.cat;ui.q='';render();window.scrollTo(0,0);return}
+  if(D.cat){ui.catalog=true;ui.ccat=D.cat;ui.cq='';render();window.scrollTo(0,0);return}
   if('clear' in D){ui.q='';ui.cat=null;render();return}
-  if('catopen' in D){ui.catalog=true;render();window.scrollTo(0,0);return}
+  if('catopen' in D){ui.catalog=true;ui.ccat=null;render();window.scrollTo(0,0);return}
   if('catback' in D){ui.catalog=false;render();window.scrollTo(0,0);return}
   if(D.ccat){ui.ccat=D.ccat;render();return}
   if(D.csort){ui.csort=D.csort;render();return}
