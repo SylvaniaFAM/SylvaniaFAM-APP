@@ -109,6 +109,14 @@ table.facts td:first-child{color:var(--soft);width:42%}
 .popfig img{width:100%;height:100%;object-fit:cover;border-radius:26px;border:5px solid #fff;box-shadow:0 10px 30px #0003}
 .popfig{width:140px!important;height:140px!important;left:60px!important}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mini3{border:0;background:#fff;border-radius:14px;padding:6px;box-shadow:0 2px 8px #0000000f;text-align:center}.mini3 img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.mini3 span{display:block;font-size:12px;font-weight:700;line-height:1.2;margin-top:4px}
+.m3pic{display:block;position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff}.m3pic img{width:100%;height:100%;object-fit:contain;display:block}.m3pic img.myph{object-fit:cover}
+.mini3{position:relative;cursor:pointer}.mini3.have{outline:2px solid var(--star)}.mini3.miss span:last-of-type{color:var(--soft)}
+.sil{position:absolute;inset:0;background:#f1f0ee}.sil img{filter:grayscale(1) brightness(.55) contrast(9) drop-shadow(0 6px 6px #0006);opacity:.28;mix-blend-mode:multiply}
+.silq{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:900;color:#9a9a9a;text-shadow:0 2px 4px #fff}
+.mini3.secret.miss{outline:2px dashed #c7b7ef}.m3c{position:absolute;top:4px;left:4px;background:var(--star);border-radius:10px;padding:0 7px;font-size:12px;font-weight:900;font-style:normal}
+.guess{outline:3px solid var(--heart)!important}.gb{position:absolute;z-index:2;top:-8px;right:-4px;background:var(--heart);color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px}
+.bar{height:8px;background:#eee;border-radius:5px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--star),#f5d26b)}
+.packbtn{overflow:visible}.packs>*{flex-basis:46%}
 /* mystery pack */
 .stage{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 40%,#fff6fb,#f3d9ea 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .pack{position:relative;width:260px;height:340px}
@@ -165,6 +173,7 @@ const DIG=[['x1','Konijnenbaby in blauw pakje',1],['b1','Katje met bloemparaplu'
  ['a1','Roze konijnenpakje',0],['a2','Geel konijnenpakje',0],['a3','Paars konijnenpakje',1],['a4','Rood stippenpakje',1],['a5','Mintgroen konijnenpakje',2],
  ['j1','Konijntje met kroon',1],['j2','Eekhoorntje met paddenstoel',0],['j3','Kikkermutsbaby',0],['j4','Bloemenbaby',0],['j5','Slakkenbaby',1],['j6','Klokjesbaby',2],['j7','Steenbaby met lantaarntje',1],['j8','Bloemenkroonkatje',3]
 ].map(a=>({id:a[0],name:a[1],rar:a[2],s:a[0][0],img:'f-'+a[0]+'.jpg?v=2'}));
+const PACKOF={p6:'b',p7:'m',p8:'j',p9:'a',p10:'h'};
 DIG.filter(d=>d.s!=='x').forEach(d=>CAT.push({id:'f'+d.id,name:d.name,cat:'Losse poppetjes',img:d.img,year:null,land:'jh a'.includes(d.s)?'Japan':'Europa',nr:'onbekend',nieuw:null,tweede:null,series:SERIES[d.s][0],weetje:'Uit de serie '+SERIES[d.s][0]+'.'}));
 const RAR=['Gewoon','Zeldzaam','Superzeldzaam','Geheim mystery'];
 const FACTS=['Sylvanian Families verscheen voor het eerst in 1985 in Japan, gemaakt door het bedrijf Epoch.','In Amerika heten Sylvanian Families "Calico Critters".','De poppetjes zijn bedekt met een zacht fluweelachtig laagje, dat heet "flocking".','Elke familie heeft een eigen achternaam, zoals de Chocolate Rabbits.'];
@@ -220,6 +229,14 @@ function home(){
   <h2>Wist je dat?</h2><div class="fact">🐰 ${esc(fact)}</div>
   <h2>Nieuw verschenen</h2><div class="hscroll">${CAT.slice(3,8).map(p=>pcard(p)).join('')}</div>`}`;
 }
+
+const packFigs=sk=>DIG.filter(d=>d.s===sk);
+const packHave=sk=>packFigs(sk).filter(d=>qty('f'+d.id)>0).length;
+function packGrid(sk,pick,guess){return `<div class="grid3">${packFigs(sk).map(d=>{const have=qty('f'+d.id)>0,my=S.myphoto?.[d.id];
+  const inner=have?`<img src="${my||'img/'+d.img}" alt="" class="${my?'myph':''}">`:`<span class="sil"><img src="img/${d.img}" alt=""></span><b class="silq">?</b>`;
+  return `<${pick?`button data-pick="f${d.id}"`:'div'} class="mini3 ${have?'have':'miss'} ${d.rar===3?'secret':''} ${guess==='f'+d.id?'guess':''}">${guess==='f'+d.id?'<i class="gb">Beste gok</i>':''}<span class="m3pic">${inner}</span><span>${have?esc(d.name):d.rar===3?'Geheim':'Nog niet'}</span>${have&&qty('f'+d.id)>1?`<em class="m3c">×${qty('f'+d.id)}</em>`:''}</${pick?'button':'div'}>`}).join('')}</div>`}
+function packHead(sk){const n=packFigs(sk).length,h=packHave(sk);return `<div class="row" style="margin:6px 0 10px"><img src="img/${SERIES[sk][1]}" alt="" style="width:46px;border-radius:8px"><div class="grow"><b>${esc(SERIES[sk][0])}</b><div class="bar"><i style="width:${Math.round(h/n*100)}%"></i></div><div class="muted">${h} van ${n} gevonden</div></div></div>`}
+function thumb(src,cb){const im=new Image();im.onload=()=>{const m=360,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};im.onerror=()=>cb(null);im.src=src}
 function scannen(){
   if(ui.scanPick){const p=byId(ui.scanPick);return `<h1>Scan bevestigen</h1><div class="card" style="margin-top:14px"><div class="pic" style="background:var(--blue);aspect-ratio:16/10">${ui.scanPhoto?`<img src="${ui.scanPhoto}" alt="">`:pim(p)}</div><div class="info"><div class="name">${esc(p.name)}</div><div class="meta">${yr(p)} · ${esc(p.land)}</div></div></div>
   <h2>Hoeveel heb je er?</h2><div class="stepper"><button data-sq="-1" aria-label="Minder">−</button><b id="sq">${ui.sq}</b><button data-sq="1" aria-label="Meer">+</button></div>
@@ -228,6 +245,15 @@ function scannen(){
   <label class="field"><span>Winkel of verkoper (optioneel)</span><input id="bs"></label>
   <label class="field"><span>Opmerkingen (optioneel)</span><textarea id="bn"></textarea></label>
   <div class="row" style="margin-top:16px"><button class="btn soft" data-scancancel>Annuleren</button><button class="btn grow" data-scansave>Toevoegen aan collectie</button></div>`}
+  if(ui.scanPhoto!==null&&ui.scanPack==null){const g=ui.sug.find(id=>id[0]==='f');const gs=g?g[1]:null;const order=['b','m','j','a','h'].sort((a,b)=>(b===gs)-(a===gs));
+    return `<h1>Uit welk zakje komt hij?</h1>${ui.scanPhoto?`<div class="scanbox" style="margin-top:14px;padding:12px"><div class="frame" style="margin:0"><img src="${ui.scanPhoto}" alt="Jouw foto"></div></div>`:''}
+    <p class="muted">${ui.matching?'Even kijken…':'Tik op het zakje van je poppetje. Daarna kies je welke het is.'}</p>
+    <div class="grid">${order.map(k=>`<button class="card packbtn ${k===gs&&!ui.matching?'guess':''}" data-spack="${k}">${k===gs&&!ui.matching?'<i class="gb">Beste gok</i>':''}<div class="pic photo"><img src="img/${SERIES[k][1]}" alt=""></div><div class="info"><div class="name">${esc(SERIES[k][0])}</div><div class="meta">${packHave(k)} van ${packFigs(k).length} gevonden</div></div></button>`).join('')}</div>
+    <button class="btn soft" style="margin-top:14px;width:100%" data-spack="alles">Het is een doos, set of iets anders</button>
+    <button class="btn soft" style="margin-top:10px;width:100%" data-scancancel>Opnieuw</button>`}
+  if(ui.scanPhoto!==null&&ui.scanPack!=='alles'){const sk=ui.scanPack;const g=ui.sug.find(id=>id[0]==='f'&&id[1]===sk);
+    return `<h1>Welke heb je gescand?</h1>${packHead(sk)}<p class="muted">Tik op het poppetje dat je hebt. Jouw foto komt dan op zijn plekje in het zakje.</p>${packGrid(sk,true,g)}
+    <button class="btn soft" style="margin-top:14px;width:100%" data-spack="back">Ander zakje kiezen</button>`}
   if(ui.scanPhoto!==null){const sug=ui.sug.map(id=>byId(id));return `<h1>Welk poppetje is dit?</h1>${ui.scanPhoto?`<div class="scanbox" style="margin-top:14px"><div class="frame"><img src="${ui.scanPhoto}" alt="Jouw foto"></div></div>`:''}
   <p class="muted">${ui.matching?'Even kijken welk poppetje dit is…':ui.scanPhoto?'SylvaTrack vergelijkt de kleuren van je foto met alle poppetjes en sets. Dit zijn de beste gokken. Staat hij er niet bij, kies hem dan hieronder. Tip: leg het poppetje op een effen ondergrond, dan werkt het herkennen beter.':'Kies het juiste product of zoek het op.'}</p>
   <div class="grid">${sug.map(p=>`<button class="card" data-pick="${p.id}"><div class="pic photo">${pim(p)}</div><div class="info"><div class="name">${esc(p.name)}</div></div></button>`).join('')}</div>
@@ -258,6 +284,7 @@ function collectie(){
   return `<h1>Collectie</h1>${seg}
   <div class="grid"><div class="stat" style="background:var(--yellow)"><b>${st.total}</b>Exemplaren</div><div class="stat" style="background:var(--green)"><b>${st.uniq}</b>Verschillende</div><div class="stat" style="background:var(--pink)"><b>${st.dub}</b>Dubbele</div><div class="stat" style="background:var(--blue)"><b>${st.pct}%</b>Catalogus compleet</div></div>
   <div class="stat" style="background:var(--card);margin-top:12px;box-shadow:0 2px 10px #0000000d"><b>${eur(st.value)}</b>Geschatte waarde (tweedehands, schatting)</div>
+  <h2>Mijn zakjes</h2><div class="hscroll packs">${['b','m','j','a','h'].map(k=>`<button class="card" data-packsheet="${k}"><div class="pic photo"><img src="img/${SERIES[k][1]}" alt=""></div><div class="info"><div class="name">${esc(SERIES[k][0])}</div><div class="bar"><i style="width:${Math.round(packHave(k)/packFigs(k).length*100)}%"></i></div><div class="meta">${packHave(k)} van ${packFigs(k).length} gevonden</div></div></button>`).join('')}</div>
   <div class="pills" style="margin-top:14px">${F.map(x=>`<button class="pill ${f===x?'on':''}" data-cf="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   ${ids.length?`<div class="grid">${ids.map(id=>{const o=S.own[id];return pcard(byId(id),`<div class="meta">${qty(id)-1>0?`<b>${qty(id)-1} dubbel</b> · `:''}gescand ${o.scans?.length?new Date(o.scans[o.scans.length-1]).toLocaleDateString('nl-NL'):'—'}</div>`)}).join('')}</div>`:'<div class="empty">Nog niets hier. Scan een poppetje of tik op een sterretje.</div>'}`;
 }
@@ -275,6 +302,7 @@ function render(){
   save();
 }
 function sheet(html){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div>${html}</div>`;d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.remove()};document.body.appendChild(d);return d}
+function openPackSheet(sk){sheet(`<div class="row"><h2 class="grow" style="margin:0">Mijn zakje</h2><button class="iconbtn" data-close aria-label="Sluiten">✕</button></div>${packHead(sk)}${packGrid(sk,false)}<p class="muted">Scan een poppetje om het grijze plekje te vullen met jouw foto.</p>`)}
 function openProduct(id){
   const p=byId(id),o=S.own[id],w=S.wish[id];
   const d=sheet(`<div class="row"><h2 class="grow" style="margin:0">${esc(p.name)}</h2><button class="iconbtn" data-close aria-label="Sluiten">✕</button></div>
@@ -282,6 +310,7 @@ function openProduct(id){
   <div class="row" style="margin-top:12px"><button class="btn soft grow" data-wish="${id}">${heart(!!w)} ${w?'Op verlanglijst':'Verlanglijst'}</button><button class="btn soft grow" data-star="${id}">${star(qty(id)>0)} ${qty(id)?'In collectie':'Collectie'}</button></div>
   ${qty(id)?`<h2>Ik heb er</h2><div class="stepper"><button data-q="${id}|-1">−</button><b>${qty(id)}</b><button data-q="${id}|1">+</button><span class="muted">${qty(id)>1?(qty(id)-1)+' dubbel':''}</span></div>`:''}
   ${w?`<h2>Verlanglijst</h2><div class="row" style="flex-wrap:wrap"><span class="muted">Prioriteit</span>${['Hoog','Normaal','Laag'].map((l,i)=>`<button class="pill ${w.prio===i?'on':''}" data-setprio="${id}|${i}">${l}</button>`).join('')}</div><div class="stepper" style="margin-top:8px"><span class="muted">Nog gewenst</span><button data-want="${id}|-1">−</button><b>${w.want}</b><button data-want="${id}|1">+</button></div><button class="btn" style="margin-top:10px" data-bought="${id}">Gekocht! Naar collectie</button>`:''}
+  ${PACKOF[id]?`<h2>Wat zit er in dit zakje?</h2>${packHead(PACKOF[id])}${packGrid(PACKOF[id],false)}`:''}
   <table class="facts"><tr><td>Productnummer</td><td>${esc(p.nr)}</td></tr><tr><td>Uitgavejaar</td><td>${yr(p)}</td></tr><tr><td>Land</td><td>${esc(p.land)}</td></tr><tr><td>Categorie</td><td>${esc(p.cat)}</td></tr><tr><td>Nieuwprijs</td><td>${eur(p.nieuw)}</td></tr><tr><td>Tweedehands</td><td>${eur(p.tweede)}</td></tr>
   ${o?.buy?.date?`<tr><td>Gekocht op</td><td>${esc(o.buy.date)}</td></tr>`:''}${o?.buy?.price?`<tr><td>Betaald</td><td>${esc(o.buy.price)}</td></tr>`:''}${o?.buy?.shop?`<tr><td>Winkel</td><td>${esc(o.buy.shop)}</td></tr>`:''}
   ${o?.scans?.length?`<tr><td>Laatste scan</td><td>${fmtDT(o.scans[o.scans.length-1])}</td></tr>`:''}</table>
@@ -307,7 +336,7 @@ async function rank(src){const q=feat(await loadImg(src),false);const out=[];
   for(const p of CAT){const f=await refFeat(p);if(!f)continue;let sc=0;for(let i=0;i<21;i++)sc+=Math.min(q[i],f[i]);if(p.cat==='Losse poppetjes')sc*=1.08;out.push([sc,p.id])}
   return out.sort((a,b)=>b[0]-a[0]).map(o=>o[1])}
 window.__rank=rank;
-function startScan(src){ui.scanPhoto=src;ui.scanPick=null;
+function startScan(src){ui.scanPhoto=src;ui.scanPick=null;ui.scanPack=null;
   if(!src){ui.sug=CAT.filter(p=>p.cat==='Losse poppetjes').slice(0,4).map(p=>p.id);ui.matching=false;render();return}
   ui.sug=[];ui.matching=true;render();
   rank(src).then(ids=>{ui.sug=ids.slice(0,6)}).catch(()=>{ui.sug=CAT.slice(0,4).map(p=>p.id)}).finally(()=>{ui.matching=false;if(ui.scanPhoto===src&&!ui.scanPick)render()})}
@@ -324,7 +353,7 @@ function openPack(){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const D=t.dataset;
-  if(D.tab){S.tab=D.tab;ui.scanPhoto=null;ui.scanPick=null;window.scrollTo(0,0);render();return}
+  if(D.tab){S.tab=D.tab;ui.scanPhoto=null;ui.scanPick=null;ui.scanPack=null;window.scrollTo(0,0);render();return}
   if(D.open){openProduct(D.open);return}
   if(D.wish){if(S.wish[D.wish])delete S.wish[D.wish];else{S.wish[D.wish]={prio:1,want:1};toast('❤ Op je verlanglijst')}refreshSheet();return}
   if(D.star){if(qty(D.star))S.own[D.star].qty=0;else{addOwn(D.star,1,null);toast('⭐ In je collectie')}refreshSheet();return}
@@ -341,8 +370,10 @@ document.addEventListener('click',e=>{
   if('nocam' in D){startScan('');return}
   if(D.pick){ui.scanPick=D.pick;ui.sq=1;render();window.scrollTo(0,0);return}
   if(D.sq){ui.sq=Math.max(1,ui.sq+ +D.sq);$('#sq').textContent=ui.sq;return}
-  if('scancancel' in D){ui.scanPhoto=null;ui.scanPick=null;render();return}
-  if('scansave' in D){const id=ui.scanPick,ts=Date.now();addOwn(id,ui.sq,ts);const b={date:$('#bd').value,price:$('#bp').value,shop:$('#bs').value,note:$('#bn').value};if(b.date||b.price||b.shop||b.note)S.own[id].buy=b;
+  if('scancancel' in D){ui.scanPhoto=null;ui.scanPick=null;ui.scanPack=null;render();return}
+  if(D.spack){ui.scanPack=D.spack==='back'?null:D.spack;render();window.scrollTo(0,0);return}
+  if(D.packsheet){openPackSheet(D.packsheet);return}
+  if('scansave' in D){const id=ui.scanPick,ts=Date.now();if(id[0]==='f'&&ui.scanPhoto){const fid=id.slice(1),src=ui.scanPhoto;thumb(src,t=>{if(t){S.myphoto=S.myphoto||{};S.myphoto[fid]=t;save();render()}})}addOwn(id,ui.sq,ts);const b={date:$('#bd').value,price:$('#bp').value,shop:$('#bs').value,note:$('#bn').value};if(b.date||b.price||b.shop||b.note)S.own[id].buy=b;
     let msg='⭐ Toegevoegd · '+fmtDT(ts);if(S.lastScan[id]!==today()){S.points++;S.lastScan[id]=today();msg+=' · +1 punt'}else msg+=' · vandaag al een punt gehad';
     ui.scanPhoto=null;ui.scanPick=null;render();toast(msg);return}
   if(D.ws){ui.wishSort=D.ws;render();return}
